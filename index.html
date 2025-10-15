@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Land CMA — v2.5.0 (Apple UI, Auto Light/Dark)</title>
+<style>
+/* ------------------------------
+   Apple-ish Design System
+---------------------------------*/
+:root{
+  /* Light mode base */
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --elev: rgba(0,0,0,0.04);
+  --line: rgba(60,60,67,0.18);
+  --text: #0b0c0f;
+  --sub: rgba(60,60,67,0.65);
+  --accent: #007aff;           /* iOS blue */
+  --good: #34c759;
+  --warn: #ffcc00;
+  --bad:  #ff3b30;
+
+  --radius: 14px;
+  --r-sm: 12px;
+  --shadow-1: 0 1px 1px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.05);
+  --shadow-2: 0 2px 6px rgba(0,0,0,0.08), 0 6px 18px rgba(0,0,0,0.06);
+
+  --pad-1: 8px;
+  --pad-2: 12px;
+  --pad-3: 16px;
+  --pad-4: 20px;
+  --gap-1: 8px;
+  --gap-2: 12px;
+  --gap-3: 16px;
+  --gap-4: 20px;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg: #0f1115;
+    --card: #151922;
+    --elev: rgba(255,255,255,0.04);
+    --line: rgba(235,235,245,0.18);
+    --text: #eceef2;
+    --sub: rgba(235,235,245,0.6);
+    --accent: #0a84ff;
+    --good: #30d158;
+    --warn: #ffd60a;
+    --bad:  #ff453a;
+    --shadow-1: 0 1px 1px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.32);
+    --shadow-2: 0 2px 6px rgba(0,0,0,0.45), 0 6px 18px rgba(0,0,0,0.36);
+  }
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; background:var(--bg); color:var(--text); font-family:var(--font);
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+}
+header{
+  position:sticky; top:0; z-index:15;
+  backdrop-filter:saturate(180%) blur(12px);
+  background:color-mix(in oklab, var(--bg) 80%, transparent);
+  border-bottom:1px solid var(--line);
+}
+.nav{
+  max-width:1140px; margin:0 auto; padding:var(--pad-2);
+  display:flex; align-items:center; justify-content:space-between; gap:var(--gap-2);
+}
+.h1{font-size:16px; font-weight:700; margin:0}
+.controls{display:flex; gap:var(--gap-1); flex-wrap:wrap}
+.btn{
+  border:1px solid var(--line); background:var(--card);
+  padding:8px 12px; border-radius:12px; color:var(--text);
+  font-weight:600; cursor:pointer; box-shadow:var(--shadow-1)
+}
+.btn.primary{background:var(--accent); color:white; border-color:transparent}
+.btn.ghost{background:transparent}
+.btn:active{transform:translateY(1px)}
+
+.container{max-width:1140px; margin:0 auto; padding:var(--pad-3)}
+.grid{display:grid; gap:var(--gap-3)}
+@media (min-width: 960px){ .grid-2{grid-template-columns: 1fr 1fr} }
+
+.card{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow-1);
+  padding:var(--pad-3);
+}
+
+/* Banner rows (compact, low-noise) */
+.banner{
+  display:grid; grid-template-columns: 1fr auto; gap:var(--gap-2);
+  background:linear-gradient(0deg, var(--elev), var(--elev)), var(--card);
+  border:1px solid var(--line); border-radius:var(--radius); padding:var(--pad-2) var(--pad-3);
+  align-items:center;
+}
+.banner .left{display:flex; align-items:center; gap:var(--gap-2); flex-wrap:wrap}
+.banner .right{display:flex; align-items:center; gap:var(--gap-2); flex-wrap:wrap}
+.hint{color:var(--sub); font-size:12px}
+.select, .input, select, input{
+  border:1px solid var(--line); background:var(--card); color:var(--text);
+  padding:10px 12px; border-radius:12px; min-width:140px; width:100%;
+}
+.compact{min-width:auto}
+.capsule{
+  display:flex; align-items:center; gap:6px; border:1px solid var(--line);
+  border-radius:999px; padding:6px 10px; background:var(--card);
+}
+.capsule input{
+  width:86px; text-align:center; border:1px dashed var(--line); border-radius:10px;
+  padding:8px 10px; background:color-mix(in oklab, var(--card) 90%, transparent);
+}
+.kpi-row{display:flex; flex-wrap:wrap; gap:var(--gap-2)}
+.kpi{
+  flex:1 1 220px; background:var(--card); border:1px solid var(--line);
+ a border-radius:var(--radius); padding:12px; box-shadow:var(--shadow-1)
+}
+.kpi .lbl{font-size:12px; color:var(--sub)}
+.kpi .val{font-size:18px; font-weight:800; margin-top:4px}
+
+.table-wrap{overflow:auto; border:1px solid var(--line); border-radius:var(--radius)}
+table{border-collapse:collapse; width:100%; min-width:960px; background:var(--card)}
+th, td{padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; font-size:12.5px}
+th{color:var(--sub); font-weight:700}
+tr.outlier{background:color-mix(in oklab, var(--bad) 12%, transparent)}
+.badge{font-size:11px; padding:4px 8px; border:1px solid var(--line); border-radius:999px; color:var(--sub)}
+.badge.ok{color:var(--good)} .badge.warn{color:var(--warn)} .badge.bad{color:var(--bad)}
+
+/* Comp cards */
+.comp{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:var(--pad-2); box-shadow:var(--shadow-1)}
+.comp .row{display:grid; gap:var(--gap-2)}
+@media (min-width:720px){ .comp .row.cols-4{grid-template-columns: repeat(4, 1fr)} }
+.label{font-size:12px; color:var(--sub); margin-bottom:6px}
+
+/* Footer sticky bar */
+.footer{
+  position:sticky; bottom:0; z-index:10;
+  background:color-mix(in oklab, var(--bg) 85%, transparent);
+  border-top:1px solid var(--line);
+  padding:var(--pad-2);
+  display:flex; justify-content:flex-end; gap:var(--gap-2);
+}
+.small{font-size:12px; color:var(--sub)}
+.mono{font-family:var(--mono)}
+</style>
+
+<link href="manifest.webmanifest" rel="manifest"/>
+<meta content="#0f1115" name="theme-color"/>
+<meta content="yes" name="apple-mobile-web-app-capable"/>
+<meta content="black" name="apple-mobile-web-app-status-bar-style"/>
+<link href="icons/icon-192.png" rel="apple-touch-icon"/>
+</head>
+<body>
+<header>
+<div class="nav">
+<div class="h1">Land CMA — v2.5.0</div>
+<div class="controls">
+<button class="btn" id="loadJson">Load</button>
+<button class="btn" id="saveJson">Save</button>
+<button class="btn" id="exportCsv">Export CSV</button>
+<button class="btn primary" id="recalc">Recalculate</button>
+</div>
+</div>
+</header>
+<main class="container grid">
+<!-- SUBJECT & TVM -->
+<section class="grid grid-2">
+<div class="card">
+<div class="label">Subject</div>
+<div class="grid" style="gap:var(--gap-2)">
+<div class="banner">
+<div class="left">
+<div>
+<div class="label">Label</div>
+<input class="input" id="s_label" placeholder="Penghulu Diman Industrial 6.49 ac"/>
+</div>
+<div>
+<div class="label">Area (acres)</div>
+<input class="input compact" id="s_area_ac" placeholder="6.4894" step="0.0001" type="number"/>
+</div>
+<div>
+<div class="label">Malay Holding?</div>
+<select class="select compact" id="s_mr">
+<option selected="" value="no">No</option><option value="yes">Yes</option>
+</select>
+</div>
+<div>
+<div class="label">Valuation Date</div>
+<input class="input compact" id="s_date" type="date"/>
+</div>
+</div>
+<div class="right">
+<div class="kpi">
+<div class="lbl">Area (sq ft)</div><div class="val" id="s_sqft">—</div>
+</div>
+<div class="kpi">
+<div class="lbl">MR</div><div class="val" id="s_mr_txt">—</div>
+</div>
+<div class="kpi">
+<div class="lbl">Use</div><div class="val" id="s_use_txt">—</div>
+</div>
+</div>
+</div>
+<div class="banner">
+<div class="left">
+<div>
+<div class="label">Use</div>
+<input class="input compact" id="s_use" placeholder="Industrial"/>
+</div>
+<div>
+<div class="label">Frontage (ft)</div>
+<input class="input compact" id="s_frontage_ft" placeholder="120" step="1" type="number"/>
+<div class="small">Auto-suggests adequacy; you can override.</div>
+</div>
+<div>
+<div class="label">Frontage Adequacy</div>
+<select class="select compact" id="sub_front">
+<option>Very Poor (−2)</option><option>Poor (−1)</option>
+<option selected="">Neutral (0)</option><option>Good (+1)</option><option>Excellent (+2)</option>
+</select>
+</div>
+<div>
+<div class="label">Utilities (descriptor)</div>
+<select class="select compact" id="s_utils_txt">
+<option>Typical (power/water)</option><option>Strong (3φ / mains)</option><option>Limited</option>
+</select>
+</div>
+</div>
+<div class="right">
+<div class="kpi">
+<div class="lbl">Frontage step</div><div class="val" id="s_front_txt">—</div>
+</div>
+</div>
+</div>
+<!-- Region Preset -->
+<div class="banner">
+<div class="left">
+<div>
+<div class="label">Region Preset</div>
+<select class="select compact" id="region">
+<option selected="" value="east">East Coast (TGG/PHG/KTN)</option>
+<option value="west">West Coast (SGR/JHR/PRK/PNG)</option>
+</select>
+</div>
+<div class="hint">Sets sensible band defaults by region (editable below).</div>
+</div>
+<div></div>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="label">Market Timing (TVM)</div>
+<div class="banner">
+<div class="left">
+<div>
+<div class="label">Compounding</div>
+<select class="select compact" id="tvm_mode">
+<option selected="" value="yearly">Yearly</option>
+<option value="monthly">Monthly</option>
+<option value="simple">Simple</option>
+<option value="continuous">Continuous</option>
+</select>
+</div>
+<div>
+<div class="label">Annual Rate (%)</div>
+<input class="input compact" id="tvm_rate" step="0.1" type="number" value="3"/>
+</div>
+<div>
+<div class="label">Clamp ±%</div>
+<input class="input compact" id="tvm_clamp" step="0.1" type="number" value="10"/>
+</div>
+</div>
+<div class="right">
+<span class="badge">Applies sale → valuation date</span>
+</div>
+</div>
+</div>
+</section>
+<!-- BANNERS: Location, Access, Utilities, Zoning, Tenure, Size, Site, Frontage -->
+<section class="card">
+<div class="label">Adjustment Banners (compact)</div>
+<div class="grid" style="gap:var(--gap-2)">
+<!-- Location -->
+<div class="banner">
+<div class="left">
+<div>
+<div class="label">Location / Proximity (A–E)</div>
+<select class="select compact" id="sub_loc"><option>A</option><option>B</option><option selected="">C</option><option>D</option><option>E</option></select>
+<div class="hint">Drive-time / expressway / town access</div>
+</div>
+</div>
+<div class="right">
+<div class="capsule">
+<span class="small">Band</span>
+<input id="b_loc_min" type="number" value="-25"/>
+<span class="small">→</span>
+<input id="b_loc_max" type="number" value="20"/>
+</div>
+</div>
+</div>
+<!-- Access -->
+<div class="banner">
+<div class="left">
+<div>
+<div class="label">Access &amp; Road Class</div>
+<select class="select compact" id="sub_acc">
+<option>Track</option><option>Minor</option><option>Collector</option><option selected="">Primary</option><option>Arterial</option><option>Highway</option>
+</select>
+<div class="hint">Heavy vehicle suitability and ingress/egress</div>
+</div>
+</div>
+<div class="right">
+<div class="capsule"><span class="small">Band</span><input id="b_acc_min" type="number" value="-10"/><span class="small">→</span><input id="b_acc_max" type="number" value="15"/></div>
+</div>
+</div>
+<!-- Utilities -->
+<div class="banner">
+<div class="left">
+<div>
+<div class="label">Utilities</div>
+<select class="select compact" id="sub_utl">
+<option>None</option><option>Limited</option><option>Basic</option><option selected="">Adequate</option><option>Strong</option><option>Industrial-grade</option>
+</select>
+<div class="hint">3φ power, water, sewer, fiber availability</div>
+</div>
+</div>
+<div class="right">
+<div class="capsule"><span class="small">Band</span><input id="b_utl_min" type="number" value="-10"/><span class="small">→</span><input id="b_utl_max" type="number" value="10"/></div>
+</div>
+</div>
+<!-- Zoning -->
+<div class="banner">
+<div class="left">
+<div>
+<div class="label">Zoning / Use Conformity</div>
+<select class="select compact" id="sub_zon">
+<option>Non-conforming</option><option>Conditional</option><option>Partial</option><option selected="">Fully</option><option>Prime Ind.</option><option>Strategic</option>
+</select>
+<div class="hint">Official plan alignment &amp; intensity</div>
+</div>
+</div>
+<div class="right">
+<div class="capsule"><span class="small">Band</span><input id="b_zon_min" type="number" value="-35"/><span class="small">→</span><input id="b_zon_max" type="number" value="10"/></div>
+</div>
+</div>
+<!-- Tenure -->
+<div class="banner">
+<div class="left">
+<div>
+<div class="label">Tenure &amp; Title</div>
+<select class="select compact" id="sub_ten">
+<option>Heavy Enc.</option><option>MR</option><option>Short LH</option><option>LH&gt;60y</option><option selected="">FH</option><option>FH+Clean</option>
+</select>
+<div class="hint">Encumbrances and tenure security</div>
+</div>
+</div>
+<div class="right">
+<div class="capsule"><span class="small">Band</span><input id="b_ten_min" type="number" value="-20"/><span class="small">→</span><input id="b_ten_max" type="number" value="10"/></div>
+</div>
+</div>
+<!-- Size / Divisibility -->
+<div class="banner">
+<div class="left">
+<div>
+<div class="label">Size &amp; Divisibility</div>
+<select class="select compact" id="sub_siz">
+<option>Oversized</option><option>Large</option><option>Mid-Large</option><option selected="">Mid</option><option>Subdivisible</option><option>Highly Divisible</option>
+</select>
+<div class="hint">Parcel scale and split potential</div>
+</div>
+</div>
+<div class="right">
+<div class="capsule"><span class="small">Band</span><input id="b_siz_min" type="number" value="-10"/><span class="small">→</span><input id="b_siz_max" type="number" value="10"/></div>
+</div>
+</div>
+<!-- Site / Earthworks -->
+<div class="banner">
+<div class="left">
+<div>
+<div class="label">Site Condition / Earthworks</div>
+<select class="select compact" id="sub_sit">
+<option>Steep</option><option>Undulating</option><option>Minor</option><option selected="">Level</option><option>Ready</option><option>Platformed</option>
+</select>
+<div class="hint">Earthworks, platforming and drainage readiness</div>
+</div>
+</div>
+<div class="right">
+<div class="capsule"><span class="small">Band</span><input id="b_sit_min" type="number" value="-10"/><span class="small">→</span><input id="b_sit_max" type="number" value="10"/></div>
+</div>
+</div>
+<!-- Frontage Adequacy -->
+<div class="banner">
+<div class="left">
+<div>
+<div class="label">Frontage Adequacy</div>
+<select class="select compact" id="sub_front_sel" style="display:none"></select>
+<!-- Use existing #sub_front to preserve logic -->
+<select class="select compact" id="sub_front">
+<option>Very Poor (−2)</option><option>Poor (−1)</option>
+<option selected="">Neutral (0)</option><option>Good (+1)</option><option>Excellent (+2)</option>
+</select>
+<div class="hint">Auto-suggest from frontage ft; editable</div>
+</div>
+</div>
+<div class="right">
+<div class="capsule"><span class="small">Band</span><input id="b_fr_min" type="number" value="-10"/><span class="small">→</span><input id="b_fr_max" type="number" value="10"/></div>
+</div>
+</div>
+</div>
+</section>
+<!-- COMPS -->
+<section class="card">
+<div class="label">Transacted Deals (1–5)</div>
+<div class="grid" id="comps" style="gap:var(--gap-2)"></div>
+<div class="small" style="margin-top:6px">Net Adjustment % is shown for each deal. Rows highlight if |Net Adj| &gt; 30% (outlier).</div>
+<div style="display:flex; gap:var(--gap-2); justify-content:flex-end; margin-top:var(--gap-2)">
+<button class="btn" id="addComp">Add Deal</button>
+<button class="btn" id="clearComp">Clear</button>
+</div>
+</section>
+<!-- RESULTS -->
+<section class="card">
+<div class="label">Results</div>
+<div class="kpi-row">
+<div class="kpi"><div class="lbl">Adjusted PSF — Avg</div><div class="val" id="psf_avg">—</div></div>
+<div class="kpi"><div class="lbl">Adjusted PSF — Med</div><div class="val" id="psf_med">—</div></div>
+<div class="kpi"><div class="lbl">Dispersion (Stdev)</div><div class="val" id="psf_sd">—</div></div>
+<div class="kpi"><div class="lbl">Confidence</div><div class="val" id="confidence">—</div></div>
+</div>
+<details style="margin-top:12px">
+<summary class="small">Adjusted comps table</summary>
+<div class="table-wrap">
+<table id="tbl">
+<thead>
+<tr>
+<th>#</th><th>Label</th><th>Date</th><th>Dist (km)</th><th>Raw psf</th><th>Time %</th>
+<th>Loc %</th><th>Acc %</th><th>Util %</th><th>Zone %</th><th>Tenure %</th><th>SizeDiv %</th><th>Site %</th><th>Front %</th>
+<th>Net Adj %</th><th>Adj Factor</th><th>Adj psf</th><th>Notes</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+</details>
+</section>
+</main>
+<footer class="footer">
+<button class="btn ghost" id="saveJson2">Save</button>
+<button class="btn primary" id="recalc2">Recalculate</button>
+</footer>
+<script>
+(function(){
+  // Core logic: preserved from v2.4.5 (with frontage heuristic for subject & comps)
+  const ACRE=43560;
+  const $=s=>document.querySelector(s);
+  const el=(t,a={})=>Object.assign(document.createElement(t),a);
+  const fmtRM=v=>isFinite(v)?("RM "+Number(v).toLocaleString(undefined,{maximumFractionDigits:2})):"—";
+  const getNum = (v)=> (v==="" || v==null) ? NaN : Number(v);
+
+  const REGION_DEFAULTS = {
+    east: { loc:{min:-25,max:20}, acc:{min:-10,max:15}, utl:{min:-10,max:10}, zon:{min:-35,max:10}, ten:{min:-20,max:10}, siz:{min:-10,max:10}, sit:{min:-10,max:10}, fr:{min:-10,max:10} },
+    west: { loc:{min:-30,max:25}, acc:{min:-10,max:15}, utl:{min:-8,max:8},  zon:{min:-30,max:12}, ten:{min:-18,max:8},  siz:{min:-8,max:8},  sit:{min:-10,max:8},  fr:{min:-10,max:10} }
+  };
+
+  function frontageStepFromFt(ft){
+    if(!isFinite(ft)) return 2; // Neutral
+    if(ft < 30) return 0;       // Very Poor (−2)
+    if(ft < 60) return 1;       // Poor (−1)
+    if(ft <= 100) return 2;     // Neutral
+    if(ft <= 200) return 3;     // Good (+1)
+    return 4;                   // Excellent (+2)
+  }
+
+  function updSubKPIs(){
+    const ac=getNum($("#s_area_ac").value);
+    $("#s_sqft").textContent = isFinite(ac)? (ac*ACRE).toLocaleString(undefined,{maximumFractionDigits:0}) : "—";
+    $("#s_mr_txt").textContent = $("#s_mr").value==="yes" ? "Malay Holding" : "—";
+    $("#s_use_txt").textContent = $("#s_use").value||"—";
+    $("#s_front_txt").textContent = ["Very Poor (−2)","Poor (−1)","Neutral (0)","Good (+1)","Excellent (+2)"][$("#sub_front").selectedIndex]||"—";
+  }
+
+  function applyRegionDefaults(){
+    const r = $("#region").value;
+    const d = REGION_DEFAULTS[r];
+    $("#b_loc_min").value=d.loc.min; $("#b_loc_max").value=d.loc.max;
+    $("#b_acc_min").value=d.acc.min; $("#b_acc_max").value=d.acc.max;
+    $("#b_utl_min").value=d.utl.min; $("#b_utl_max").value=d.utl.max;
+    $("#b_zon_min").value=d.zon.min; $("#b_zon_max").value=d.zon.max;
+    $("#b_ten_min").value=d.ten.min; $("#b_ten_max").value=d.ten.max;
+    $("#b_siz_min").value=d.siz.min; $("#b_siz_max").value=d.siz.max;
+    $("#b_sit_min").value=d.sit.min; $("#b_sit_max").value=d.sit.max;
+    $("#b_fr_min").value=d.fr.min; $("#b_fr_max").value=d.fr.max;
+  }
+
+  function bands(){
+    return {
+      loc:{min:getNum($("#b_loc_min").value),max:getNum($("#b_loc_max").value),steps:4},
+      acc:{min:getNum($("#b_acc_min").value),max:getNum($("#b_acc_max").value),steps:5},
+      utl:{min:getNum($("#b_utl_min").value),max:getNum($("#b_utl_max").value),steps:5},
+      zon:{min:getNum($("#b_zon_min").value),max:getNum($("#b_zon_max").value),steps:5},
+      ten:{min:getNum($("#b_ten_min").value),max:getNum($("#b_ten_max").value),steps:5},
+      siz:{min:getNum($("#b_siz_min").value),max:getNum($("#b_siz_max").value),steps:5},
+      sit:{min:getNum($("#b_sit_min").value),max:getNum($("#b_sit_max").value),steps:5},
+      fr:{min:getNum($("#b_fr_min").value),max:getNum($("#b_fr_max").value),steps:5}
+    };
+  }
+  function pct(delta, b){
+    if(!isFinite(delta) || delta===0) return 0;
+    return delta>0? (b.max/b.steps)*delta : (b.min/b.steps)*Math.abs(delta);
+  }
+
+  let compCount=0;
+  function addComp(pref={}){
+    if(document.querySelectorAll(".comp").length>=5){ alert("Max 5 deals"); return; }
+    compCount++;
+    const box=el("div",{className:"comp"});
+    box.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span class="badge">Deal #${compCount}</span>
+        <button class="btn" type="button">Remove</button>
+      </div>
+      <div class="row cols-4">
+        <div><div class="label">Label</div><input class="c_label input" value="${pref.label||""}" placeholder="Ajil 10.2 ac raw land"></div>
+        <div><div class="label">Date</div><input class="c_date input" type="date" value="${pref.date||""}"></div>
+        <div><div class="label">Dist (km)</div><input class="c_dist input" type="number" step="0.1" value="${pref.dist||""}"></div>
+        <div><div class="label">MR?</div><select class="c_mr select"><option value="no" ${(pref.mr||"no")==="no"?"selected":""}>No</option><option value="yes" ${(pref.mr||"no")==="yes"?"selected":""}>Yes</option></select></div>
+      </div>
+      <div class="row cols-4">
+        <div><div class="label">Total Price (RM)</div><input class="c_price_total input" type="number" step="0.01" value="${pref.price_total||""}"></div>
+        <div><div class="label">Area (ac)</div><input class="c_area_ac input" type="number" step="0.0001" value="${pref.area_ac||""}"></div>
+        <div><div class="label">Price psf (RM)</div><input class="c_psf input" type="number" step="0.01" value="${pref.psf||""}" placeholder="auto if blank"></div>
+        <div><div class="label">Improved?</div><select class="c_improved select"><option value="no" ${(pref.improved||"no")==="no"?"selected":""}>No</option><option value="yes" ${(pref.improved||"no")==="yes"?"selected":""}>Yes</option></select></div>
+      </div>
+      <div class="row cols-4">
+        <div>
+          <div class="label">Frontage (ft)</div>
+          <input class="c_front_ft input" type="number" step="1" value="${pref.frontage_ft||""}" placeholder="80">
+          <div class="small">Auto-suggests adequacy; you can override below.</div>
+        </div>
+        <div><div class="label">Frontage Adequacy</div>
+          <select class="c_front select">
+            <option>Very Poor (−2)</option><option>Poor (−1)</option><option selected>Neutral (0)</option><option>Good (+1)</option><option>Excellent (+2)</option>
+          </select>
+        </div>
+        <div><div class="label">Location (A–E)</div><select class="c_loc select"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select></div>
+        <div><div class="label">Access</div><select class="c_acc select"><option>Track</option><option>Minor</option><option>Collector</option><option>Primary</option><option>Arterial</option><option>Highway</option></select></div>
+      </div>
+      <div class="row cols-4">
+        <div><div class="label">Utilities</div><select class="c_utl select"><option>None</option><option>Limited</option><option>Basic</option><option>Adequate</option><option>Strong</option><option>Industrial-grade</option></select></div>
+        <div><div class="label">Zoning</div><select class="c_zon select"><option>Non-conforming</option><option>Conditional</option><option>Partial</option><option>Fully</option><option>Prime Ind.</option><option>Strategic</option></select></div>
+        <div><div class="label">Tenure</div><select class="c_ten select"><option>Heavy Enc.</option><option>MR</option><option>Short LH</option><option>LH>60y</option><option>FH</option><option>FH+Clean</option></select></div>
+        <div><div class="label">Size / Div.</div><select class="c_siz select"><option>Oversized</option><option>Large</option><option>Mid-Large</option><option>Mid</option><option>Subdivisible</option><option>Highly Divisible</option></select></div>
+      </div>
+      <div class="row cols-4">
+        <div><div class="label">Site</div><select class="c_sit select"><option>Steep</option><option>Undulating</option><option>Minor</option><option>Level</option><option>Ready</option><option>Platformed</option></select></div>
+        <div><div class="label">Manual Loc %</div><input class="c_loc_adj input" type="number" step="0.5" value="${pref.loc_adj||0}"></div>
+        <div><div class="label">Manual Infra %</div><input class="c_infra_adj input" type="number" step="0.5" value="${pref.infra_adj||0}"></div>
+        <div><div class="label">Manual Other %</div><input class="c_other_adj input" type="number" step="0.5" value="${pref.other_adj||0}"></div>
+      </div>
+      <div class="row">
+        <div><div class="label">Notes</div><input class="c_notes input" value="${pref.notes||""}"></div>
+      </div>
+      <div class="small">Net Adjustment for this deal: <b class="netAdjTxt">0%</b></div>
+    `;
+    $("#comps").appendChild(box);
+    box.querySelector(".btn").onclick=()=>{ box.remove(); recalc(); };
+
+    // Apply preset indices if provided
+    if(pref.frontage_idx!=null) box.querySelector(".c_front").selectedIndex = pref.frontage_idx;
+    if(pref.loc_idx!=null) box.querySelector(".c_loc").selectedIndex = pref.loc_idx;
+    if(pref.acc_idx!=null) box.querySelector(".c_acc").selectedIndex = pref.acc_idx;
+    if(pref.utl_idx!=null) box.querySelector(".c_utl").selectedIndex = pref.utl_idx;
+    if(pref.zon_idx!=null) box.querySelector(".c_zon").selectedIndex = pref.zon_idx;
+    if(pref.ten_idx!=null) box.querySelector(".c_ten").selectedIndex = pref.ten_idx;
+    if(pref.siz_idx!=null) box.querySelector(".c_siz").selectedIndex = pref.siz_idx;
+    if(pref.sit_idx!=null) box.querySelector(".c_sit").selectedIndex = pref.sit_idx;
+
+    // Heuristic autofill for frontage
+    const frontSel = box.querySelector(".c_front");
+    const frontFt = box.querySelector(".c_front_ft");
+    if(frontFt.value !== "") frontSel.selectedIndex = frontageStepFromFt(Number(frontFt.value));
+    frontFt.addEventListener("input", ()=>{
+      if(frontSel.dataset.touched!=="1"){
+        frontSel.selectedIndex = frontageStepFromFt(Number(frontFt.value));
+      }
+      recalc();
+    });
+    frontSel.addEventListener("change", ()=>{ frontSel.dataset.touched="1"; recalc(); });
+  }
+
+  function recalc(){
+    const ac=getNum($("#s_area_ac").value);
+    const sqft=isFinite(ac)? ac*ACRE: NaN;
+    const subjMr=$("#s_mr").value==="yes";
+    const vDate=$("#s_date").value? new Date($("#s_date").value): null;
+
+    const tvmMode=$("#tvm_mode").value;
+    const tvmRate=getNum($("#tvm_rate").value);
+    const tvmClamp=getNum($("#tvm_clamp").value);
+
+    const B=bands();
+    const S={
+      loc: 5-$("#sub_loc").selectedIndex,
+      acc: $("#sub_acc").selectedIndex,
+      utl: $("#sub_utl").selectedIndex,
+      zon: $("#sub_zon").selectedIndex,
+      ten: $("#sub_ten").selectedIndex,
+      siz: $("#sub_siz").selectedIndex,
+      sit: $("#sub_sit").selectedIndex,
+      fr:  ($("#sub_front").selectedIndex - 2)
+    };
+
+    const comps=[...document.querySelectorAll(".comp")].map((c,i)=>{
+      const label=c.querySelector(".c_label").value||`Deal #${i+1}`;
+      const cd=c.querySelector(".c_date").value? new Date(c.querySelector(".c_date").value): null;
+      const dist=getNum(c.querySelector(".c_dist").value);
+      const mr=c.querySelector(".c_mr").value==="yes";
+      const price_total=getNum(c.querySelector(".c_price_total").value);
+      const area_ac=getNum(c.querySelector(".c_area_ac").value);
+      let psf=getNum(c.querySelector(".c_psf").value);
+      if(!(isFinite(psf)) && isFinite(price_total) && isFinite(area_ac) && area_ac>0){
+        psf = price_total/(area_ac*ACRE);
+        c.querySelector(".c_psf").placeholder = psf.toFixed(2);
+      }
+      const improved=c.querySelector(".c_improved").value==="yes";
+
+      const comp={
+        loc: 5 - c.querySelector(".c_loc").selectedIndex,
+        acc: c.querySelector(".c_acc").selectedIndex,
+        utl: c.querySelector(".c_utl").selectedIndex,
+        zon: c.querySelector(".c_zon").selectedIndex,
+        ten: c.querySelector(".c_ten").selectedIndex,
+        siz: c.querySelector(".c_siz").selectedIndex,
+        sit: c.querySelector(".c_sit").selectedIndex,
+        fr:  (c.querySelector(".c_front").selectedIndex - 2)
+      };
+
+      const d={
+        loc: comp.loc - S.loc, acc: comp.acc - S.acc, utl: comp.utl - S.utl, zon: comp.zon - S.zon,
+        ten: comp.ten - S.ten, siz: comp.siz - S.siz, sit: comp.sit - S.sit, fr: comp.fr - S.fr
+      };
+
+      const loc_pct=pct(d.loc,B.loc), acc_pct=pct(d.acc,B.acc), utl_pct=pct(d.utl,B.utl),
+            zon_pct=pct(d.zon,B.zon), ten_pct=pct(d.ten,B.ten), siz_pct=pct(d.siz,B.siz), sit_pct=pct(d.sit,B.sit), fr_pct=pct(d.fr,B.fr);
+
+      const years=(vDate&&cd)? (vDate-cd)/(365.25*24*3600*1000):0;
+      let r=isFinite(tvmRate)? tvmRate/100:0;
+      if(isFinite(tvmClamp)){ r=Math.min(tvmClamp/100,Math.max(-tvmClamp/100,r)); }
+      let t_factor=1;
+      switch(tvmMode){ case "simple": t_factor=1+r*years; break; case "monthly": t_factor=Math.pow(1+r/12,12*years); break; case "continuous": t_factor=Math.exp(r*years); break; default: t_factor=Math.pow(1+r,years); }
+      const time_pct=(t_factor-1)*100;
+
+      const mr_pen=0.12; let mr_adj=0;
+      if(subjMr && !mr) mr_adj=-mr_pen;
+      if(!subjMr && mr) mr_adj=+mr_pen;
+
+      const improved_adj = improved? -0.10 : 0;
+
+      let size_el=0;
+      if(isFinite(ac) && isFinite(area_ac) && ac>0 && area_ac>0){
+        size_el = (-6/100)*(Math.log(ac/area_ac)/Math.log(2));
+        size_el = Math.max(-0.10, Math.min(0.10, size_el));
+      }
+
+      const manual = (getNum(c.querySelector(".c_loc_adj").value)+getNum(c.querySelector(".c_infra_adj").value)+getNum(c.querySelector(".c_other_adj").value))/100;
+
+      const adj_factor = t_factor*(1+mr_adj)*(1+size_el)
+        *(1+loc_pct/100)*(1+acc_pct/100)*(1+utl_pct/100)*(1+zon_pct/100)*(1+ten_pct/100)*(1+siz_pct/100)*(1+sit_pct/100)*(1+fr_pct/100)
+        *(1+improved_adj)*(1+manual);
+
+      const adj_psf = isFinite(psf)? psf*adj_factor: NaN;
+
+      const net_no_time = (1+mr_adj)*(1+size_el)
+        *(1+loc_pct/100)*(1+acc_pct/100)*(1+utl_pct/100)*(1+zon_pct/100)*(1+ten_pct/100)*(1+siz_pct/100)*(1+sit_pct/100)*(1+fr_pct/100)
+        *(1+improved_adj)*(1+manual);
+      const net_pct = (net_no_time - 1)*100;
+
+      const netTxt = c.querySelector('.netAdjTxt');
+      if(netTxt) netTxt.textContent = (isFinite(net_pct)? net_pct.toFixed(1)+"%":"—");
+
+      return {label,cd,dist,raw_psf:psf,time_pct,loc_pct,acc_pct,utl_pct,zon_pct,ten_pct,siz_pct,sit_pct,fr_pct,net_pct,adj_factor,adj_psf,notes:c.querySelector(".c_notes").value||""};
+    }).filter(r=> isFinite(r.adj_psf));
+
+    let avg=NaN, med=NaN, sd=NaN, cv=NaN;
+    if(comps.length){
+      const xs=comps.map(x=>x.adj_psf).sort((a,b)=>a-b);
+      avg=xs.reduce((a,b)=>a+b,0)/xs.length;
+      med= xs.length%2? xs[(xs.length-1)/2] : (xs[xs.length/2-1]+xs[xs.length/2])/2;
+      const mean=avg;
+      sd=Math.sqrt(xs.reduce((a,b)=>a+Math.pow(b-mean,2),0)/xs.length);
+      cv = (isFinite(mean)&&mean>0)? (sd/mean) : NaN;
+    }
+
+    $("#psf_avg").textContent=fmtRM(avg);
+    $("#psf_med").textContent=fmtRM(med);
+    $("#psf_sd").textContent=isFinite(sd)?("± "+sd.toFixed(2)):"—";
+
+    let conf="Low", cls="badge bad";
+    if(comps.length>=5 && isFinite(cv) && cv<0.15){ conf="High"; cls="badge ok"; }
+    else if(comps.length>=3 && isFinite(cv) && cv<0.25){ conf="Medium"; cls="badge warn"; }
+    const confEl=$("#confidence"); confEl.textContent=conf; confEl.className="badge "+(cls.split(" ")[1]||"");
+
+    const tb=$("#tbl tbody"); tb.innerHTML="";
+    comps.forEach((r,i)=>{
+      const tr=el("tr",{});
+      if(Math.abs(r.net_pct)>30) tr.classList.add("outlier");
+      const cells=[i+1,r.label, r.cd? r.cd.toISOString().slice(0,10):"", isFinite(r.dist)?r.dist:"",
+        isFinite(r.raw_psf)? r.raw_psf.toFixed(2):"", (isFinite(r.time_pct)? r.time_pct.toFixed(2):"")+"%",
+        (isFinite(r.loc_pct)? r.loc_pct.toFixed(2):"")+"%", (isFinite(r.acc_pct)? r.acc_pct.toFixed(2):"")+"%", (isFinite(r.utl_pct)? r.utl_pct.toFixed(2):"")+"%",
+        (isFinite(r.zon_pct)? r.zon_pct.toFixed(2):"")+"%", (isFinite(r.ten_pct)? r.ten_pct.toFixed(2):"")+"%", (isFinite(r.siz_pct)? r.siz_pct.toFixed(2):"")+"%",
+        (isFinite(r.sit_pct)? r.sit_pct.toFixed(2):"")+"%", (isFinite(r.fr_pct)? r.fr_pct.toFixed(2):"")+"%",
+        (isFinite(r.net_pct)? r.net_pct.toFixed(1):"")+"%", r.adj_factor.toFixed(3), isFinite(r.adj_psf)? r.adj_psf.toFixed(2):"", r.notes];
+      cells.forEach(t=> {const td=el("td",{textContent:String(t)}); tr.appendChild(td);});
+      tb.appendChild(tr);
+    });
+  }
+
+  function state(){
+    return {
+      subject:{
+        label:$("#s_label").value, area_ac:$("#s_area_ac").value, mr:$("#s_mr").value, date:$("#s_date").value,
+        use:$("#s_use").value, frontage_ft:$("#s_frontage_ft").value, utils_txt:$("#s_utils_txt").value,
+        loc_idx:$("#sub_loc").selectedIndex, acc_idx:$("#sub_acc").selectedIndex, utl_idx:$("#sub_utl").selectedIndex,
+        zon_idx:$("#sub_zon").selectedIndex, ten_idx:$("#sub_ten").selectedIndex, siz_idx:$("#sub_siz").selectedIndex, sit_idx:$("#sub_sit").selectedIndex,
+        frontage_idx:$("#sub_front").selectedIndex
+      },
+      tvm:{mode:$("#tvm_mode").value, rate:$("#tvm_rate").value, clamp:$("#tvm_clamp").value},
+      region: $("#region").value,
+      bands:{
+        loc:{min:$("#b_loc_min").value,max:$("#b_loc_max").value},
+        acc:{min:$("#b_acc_min").value,max:$("#b_acc_max").value},
+        utl:{min:$("#b_utl_min").value,max:$("#b_utl_max").value},
+        zon:{min:$("#b_zon_min").value,max:$("#b_zon_max").value},
+        ten:{min:$("#b_ten_min").value,max:$("#b_ten_max").value},
+        siz:{min:$("#b_siz_min").value,max:$("#b_siz_max").value},
+        sit:{min:$("#b_sit_min").value,max:$("#b_sit_max").value},
+        fr:{min:$("#b_fr_min").value,max:$("#b_fr_max").value}
+      },
+      comps:[...document.querySelectorAll(".comp")].map(c=> ({
+        label:c.querySelector(".c_label").value, date:c.querySelector(".c_date").value, dist:c.querySelector(".c_dist").value, mr:c.querySelector(".c_mr").value,
+        price_total:c.querySelector(".c_price_total").value, area_ac:c.querySelector(".c_area_ac").value, psf:c.querySelector(".c_psf").value, improved:c.querySelector(".c_improved").value,
+        frontage_ft:c.querySelector(".c_front_ft").value, frontage_idx:c.querySelector(".c_front").selectedIndex,
+        loc_idx:c.querySelector(".c_loc").selectedIndex, acc_idx:c.querySelector(".c_acc").selectedIndex, utl_idx:c.querySelector(".c_utl").selectedIndex, zon_idx:c.querySelector(".c_zon").selectedIndex,
+        ten_idx:c.querySelector(".c_ten").selectedIndex, siz_idx:c.querySelector(".c_siz").selectedIndex, sit_idx:c.querySelector(".c_sit").selectedIndex,
+        loc_adj:c.querySelector(".c_loc_adj").value, infra_adj:c.querySelector(".c_infra_adj").value, other_adj:c.querySelector(".c_other_adj").value, notes:c.querySelector(".c_notes").value
+      }))
+    };
+  }
+  function load(st){
+    const s=st.subject||{};
+    $("#s_label").value=s.label||""; $("#s_area_ac").value=s.area_ac||""; $("#s_mr").value=s.mr||"no"; $("#s_date").value=s.date||"";
+    $("#s_use").value=s.use||""; $("#s_frontage_ft").value=s.frontage_ft||""; $("#s_utils_txt").value=s.utils_txt||"Typical (power/water)";
+    $("#sub_loc").selectedIndex=s.loc_idx??2; $("#sub_acc").selectedIndex=s.acc_idx??3; $("#sub_utl").selectedIndex=s.utl_idx??3; $("#sub_zon").selectedIndex=s.zon_idx??3;
+    $("#sub_ten").selectedIndex=s.ten_idx??4; $("#sub_siz").selectedIndex=s.siz_idx??3; $("#sub_sit").selectedIndex=s.sit_idx??3;
+    $("#sub_front").selectedIndex=s.frontage_idx??2;
+
+    $("#region").value = st.region || "east";
+    applyRegionDefaults();
+
+    const b=st.bands||{};
+    if(b.loc){ $("#b_loc_min").value=b.loc.min; $("#b_loc_max").value=b.loc.max; }
+    if(b.acc){ $("#b_acc_min").value=b.acc.min; $("#b_acc_max").value=b.acc.max; }
+    if(b.utl){ $("#b_utl_min").value=b.utl.min; $("#b_utl_max").value=b.utl.max; }
+    if(b.zon){ $("#b_zon_min").value=b.zon.min; $("#b_zon_max").value=b.zon.max; }
+    if(b.ten){ $("#b_ten_min").value=b.ten.min; $("#b_ten_max").value=b.ten.max; }
+    if(b.siz){ $("#b_siz_min").value=b.siz.min; $("#b_siz_max").value=b.siz.max; }
+    if(b.sit){ $("#b_sit_min").value=b.sit.min; $("#b_sit_max").value=b.sit.max; }
+    if(b.fr){  $("#b_fr_min").value=b.fr.min;  $("#b_fr_max").value=b.fr.max; }
+
+    $("#tvm_mode").value=(st.tvm||{}).mode||"yearly"; $("#tvm_rate").value=(st.tvm||{}).rate||3; $("#tvm_clamp").value=(st.tvm||{}).clamp||10;
+
+    $("#comps").innerHTML=""; compCount=0;
+    (st.comps||[]).forEach(addComp);
+    if((st.comps||[]).length===0) addComp();
+    recalc();
+  }
+
+  function saveJSON(){
+    const blob=new Blob([JSON.stringify(state(),null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="land_cma_state_v2_5_0.json"; a.click(); URL.revokeObjectURL(url);
+  }
+  function loadJSON(){
+    const inp=document.createElement("input"); inp.type="file"; inp.accept=".json";
+    inp.onchange=e=>{ const f=e.target.files[0]; if(!f) return;
+      const r=new FileReader(); r.onload=()=>{ try{ load(JSON.parse(r.result)); }catch(e){ alert("Invalid JSON"); } };
+      r.readAsText(f);
+    };
+    inp.click();
+  }
+  function exportCSV(){
+    const st=state(); const rows=[];
+    const push=(arr)=>rows.push(arr.map(v=>{const s=(v==null)?"":String(v); return /[\",\n]/.test(s)? '"'+s.replace(/\"/g,'\"\"')+'"' : s;}).join(","));
+    push(["section","field","value"]);
+    Object.entries(st.subject).forEach(([k,v])=> push(["subject",k,v]));
+    Object.entries(st.tvm).forEach(([k,v])=> push(["tvm",k,v]));
+    push(["region","code",st.region]);
+    Object.entries(st.bands).forEach(([k,v])=>{ push(["band",k+"_min",v.min]); push(["band",k+"_max",v.max]); });
+    rows.push([]); push(["#","label","date","dist_km","mr","price_total_rm","area_ac","psf_input_rm","improved","frontage_ft","frontage_idx",
+      "loc_idx","acc_idx","utl_idx","zon_idx","ten_idx","siz_idx","sit_idx","loc_adj_pct","infra_adj_pct","other_adj_pct","notes"]);
+    (st.comps||[]).forEach((c,i)=> push([i+1,c.label,c.date,c.dist,c.mr,c.price_total,c.area_ac,c.psf,c.improved,c.frontage_ft,c.frontage_idx,
+      c.loc_idx,c.acc_idx,c.utl_idx,c.zon_idx,c.ten_idx,c.siz_idx,c.sit_idx,c.loc_adj,c.infra_adj,c.other_adj,c.notes]));
+    const blob=new Blob([rows.join("\n")],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url; a.download="land_cma_export_v2_5_0.csv"; a.click(); URL.revokeObjectURL(url);
+  }
+
+  $("#recalc").onclick=()=>{ recalc(); };
+  $("#recalc2").onclick=()=>{ recalc(); };
+  $("#addComp").onclick=()=>{ addComp(); recalc(); };
+  $("#clearComp").onclick=()=>{ $("#comps").innerHTML=""; compCount=0; addComp(); recalc(); };
+  $("#saveJson").onclick=saveJSON;
+  $("#saveJson2").onclick=saveJSON;
+  $("#loadJson").onclick=loadJSON;
+  $("#exportCsv").onclick=exportCSV;
+  $("#region").onchange=()=>{ applyRegionDefaults(); recalc(); };
+
+  ["#s_area_ac","#s_mr","#s_use","#s_frontage_ft","#s_utils_txt","#s_date",
+   "#sub_front","#sub_loc","#sub_acc","#sub_utl","#sub_zon","#sub_ten","#sub_siz","#sub_sit",
+   "#tvm_mode","#tvm_rate","#tvm_clamp",
+   "#b_loc_min","#b_loc_max","#b_acc_min","#b_acc_max","#b_utl_min","#b_utl_max",
+   "#b_zon_min","#b_zon_max","#b_ten_min","#b_ten_max","#b_siz_min","#b_siz_max","#b_sit_min","#b_sit_max","#b_fr_min","#b_fr_max"
+  ].forEach(id=> document.querySelector(id).addEventListener("input",()=>{
+    if(id==="#s_frontage_ft"){
+      const ft=getNum($("#s_frontage_ft").value);
+      $("#sub_front").selectedIndex = (isFinite(ft)? (ft<30?0:ft<60?1:ft<=100?2:ft<=200?3:4) : 2);
+    }
+    updSubKPIs(); recalc();
+  }));
+
+  // init
+  applyRegionDefaults();
+  $("#sub_front").selectedIndex = 2;
+  updSubKPIs();
+  addComp();
+  recalc();
+})();</script>
+<script>if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(()=>{}); }</script></body>
+</html>
