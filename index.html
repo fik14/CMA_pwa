@@ -117,7 +117,7 @@ header{
 .kpi-row{display:flex; flex-wrap:wrap; gap:var(--gap-2)}
 .kpi{
   flex:1 1 220px; background:var(--card); border:1px solid var(--line);
- a border-radius:var(--radius); padding:12px; box-shadow:var(--shadow-1)
+  border-radius:var(--radius); padding:12px; box-shadow:var(--shadow-1)
 }
 .kpi .lbl{font-size:12px; color:var(--sub)}
 .kpi .val{font-size:18px; font-weight:800; margin-top:4px}
@@ -152,7 +152,7 @@ tr.outlier{background:color-mix(in oklab, var(--bad) 12%, transparent)}
 <meta content="#0f1115" name="theme-color"/>
 <meta content="yes" name="apple-mobile-web-app-capable"/>
 <meta content="black" name="apple-mobile-web-app-status-bar-style"/>
-<link href="icons/icon-192.png" rel="apple-touch-icon"/>
+<link href="icon-192.png" rel="apple-touch-icon"/>
 </head>
 <body>
 <header>
@@ -460,6 +460,9 @@ tr.outlier{background:color-mix(in oklab, var(--bad) 12%, transparent)}
   const el=(t,a={})=>Object.assign(document.createElement(t),a);
   const fmtRM=v=>isFinite(v)?("RM "+Number(v).toLocaleString(undefined,{maximumFractionDigits:2})):"—";
   const getNum = (v)=> (v==="" || v==null) ? NaN : Number(v);
+  const escAttr = (v)=> String(v??"")
+    .replace(/&/g,"&amp;").replace(/"/g,"&quot;")
+    .replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
   const REGION_DEFAULTS = {
     east: { loc:{min:-25,max:20}, acc:{min:-10,max:15}, utl:{min:-10,max:10}, zon:{min:-35,max:10}, ten:{min:-20,max:10}, siz:{min:-10,max:10}, sit:{min:-10,max:10}, fr:{min:-10,max:10} },
@@ -524,21 +527,21 @@ tr.outlier{background:color-mix(in oklab, var(--bad) 12%, transparent)}
         <button class="btn" type="button">Remove</button>
       </div>
       <div class="row cols-4">
-        <div><div class="label">Label</div><input class="c_label input" value="${pref.label||""}" placeholder="Ajil 10.2 ac raw land"></div>
-        <div><div class="label">Date</div><input class="c_date input" type="date" value="${pref.date||""}"></div>
-        <div><div class="label">Dist (km)</div><input class="c_dist input" type="number" step="0.1" value="${pref.dist||""}"></div>
+        <div><div class="label">Label</div><input class="c_label input" value="${escAttr(pref.label||"")}" placeholder="Ajil 10.2 ac raw land"></div>
+        <div><div class="label">Date</div><input class="c_date input" type="date" value="${escAttr(pref.date||"")}"></div>
+        <div><div class="label">Dist (km)</div><input class="c_dist input" type="number" step="0.1" value="${escAttr(pref.dist||"")}"></div>
         <div><div class="label">MR?</div><select class="c_mr select"><option value="no" ${(pref.mr||"no")==="no"?"selected":""}>No</option><option value="yes" ${(pref.mr||"no")==="yes"?"selected":""}>Yes</option></select></div>
       </div>
       <div class="row cols-4">
-        <div><div class="label">Total Price (RM)</div><input class="c_price_total input" type="number" step="0.01" value="${pref.price_total||""}"></div>
-        <div><div class="label">Area (ac)</div><input class="c_area_ac input" type="number" step="0.0001" value="${pref.area_ac||""}"></div>
-        <div><div class="label">Price psf (RM)</div><input class="c_psf input" type="number" step="0.01" value="${pref.psf||""}" placeholder="auto if blank"></div>
+        <div><div class="label">Total Price (RM)</div><input class="c_price_total input" type="number" step="0.01" value="${escAttr(pref.price_total||"")}"></div>
+        <div><div class="label">Area (ac)</div><input class="c_area_ac input" type="number" step="0.0001" value="${escAttr(pref.area_ac||"")}"></div>
+        <div><div class="label">Price psf (RM)</div><input class="c_psf input" type="number" step="0.01" value="${escAttr(pref.psf||"")}" placeholder="auto if blank"></div>
         <div><div class="label">Improved?</div><select class="c_improved select"><option value="no" ${(pref.improved||"no")==="no"?"selected":""}>No</option><option value="yes" ${(pref.improved||"no")==="yes"?"selected":""}>Yes</option></select></div>
       </div>
       <div class="row cols-4">
         <div>
           <div class="label">Frontage (ft)</div>
-          <input class="c_front_ft input" type="number" step="1" value="${pref.frontage_ft||""}" placeholder="80">
+          <input class="c_front_ft input" type="number" step="1" value="${escAttr(pref.frontage_ft||"")}" placeholder="80">
           <div class="small">Auto-suggests adequacy; you can override below.</div>
         </div>
         <div><div class="label">Frontage Adequacy</div>
@@ -557,12 +560,12 @@ tr.outlier{background:color-mix(in oklab, var(--bad) 12%, transparent)}
       </div>
       <div class="row cols-4">
         <div><div class="label">Site</div><select class="c_sit select"><option>Steep</option><option>Undulating</option><option>Minor</option><option>Level</option><option>Ready</option><option>Platformed</option></select></div>
-        <div><div class="label">Manual Loc %</div><input class="c_loc_adj input" type="number" step="0.5" value="${pref.loc_adj||0}"></div>
-        <div><div class="label">Manual Infra %</div><input class="c_infra_adj input" type="number" step="0.5" value="${pref.infra_adj||0}"></div>
-        <div><div class="label">Manual Other %</div><input class="c_other_adj input" type="number" step="0.5" value="${pref.other_adj||0}"></div>
+        <div><div class="label">Manual Loc %</div><input class="c_loc_adj input" type="number" step="0.5" value="${escAttr(pref.loc_adj||0)}"></div>
+        <div><div class="label">Manual Infra %</div><input class="c_infra_adj input" type="number" step="0.5" value="${escAttr(pref.infra_adj||0)}"></div>
+        <div><div class="label">Manual Other %</div><input class="c_other_adj input" type="number" step="0.5" value="${escAttr(pref.other_adj||0)}"></div>
       </div>
       <div class="row">
-        <div><div class="label">Notes</div><input class="c_notes input" value="${pref.notes||""}"></div>
+        <div><div class="label">Notes</div><input class="c_notes input" value="${escAttr(pref.notes||"")}"></div>
       </div>
       <div class="small">Net Adjustment for this deal: <b class="netAdjTxt">0%</b></div>
     `;
